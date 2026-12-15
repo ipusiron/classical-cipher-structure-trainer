@@ -96,3 +96,15 @@ test('ボタンは type="button"、動的な表示に aria-live', () => {
     assert.match(html, new RegExp(`id="${id}"[^>]*aria-live="polite"`), id);
   }
 });
+
+test('入力直後の転送は保留中の更新を反映してから空欄を検査する', () => {
+  const transfer = script.slice(script.indexOf("document.getElementById('btn-lab-to-detect').addEventListener"), script.indexOf('let pendingDetect'));
+  assert.match(transfer, /if\(pending\)\{\s*cancelAnimationFrame\(pending\);\s*pending = 0;\s*renderLab\(\);\s*\}\s*if\(!labState\.cipher\) return;/);
+});
+
+test('次の問題では先頭の選択肢に移り、言語切替で得点へ移動しない', () => {
+  const next = script.slice(script.indexOf('function handleNext()'), script.indexOf('function showFinalResult('));
+  assert.match(next, /showQuestion\(\);\s*document\.querySelector\('#quiz-question \.choice-btn'\)\?\.focus\(\)/);
+  assert.match(script, /showFinalResult\(\{ focus: false \}\)/);
+  assert.match(script, /if\(focus\) scoreDiv\.focus\(\)/);
+});
