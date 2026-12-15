@@ -795,6 +795,12 @@ function setupLab(){
     renderLab();
   });
   document.getElementById('btn-lab-to-detect').addEventListener('click', () => {
+    // 入力直後で次の描画を待っているときも、現在の内容を渡す。
+    if(pending){
+      cancelAnimationFrame(pending);
+      pending = 0;
+      renderLab();
+    }
     if(!labState.cipher) return;
     document.getElementById('detect-input').value = labState.cipher;
     renderDetect();
@@ -912,7 +918,7 @@ function rerenderQuiz(){
   quiz.questions = quizQuestions();
   const result = document.getElementById('quiz-result');
   if(result && !result.classList.contains('hidden')){
-    showFinalResult();
+    showFinalResult({ focus: false });
     return;
   }
   const answered = quiz.answered;
@@ -1060,14 +1066,16 @@ function renderAnswer(selected){
 function handleNext(){
   if(!quiz.answered) return;
   quiz.index++;
-  if(quiz.index < quiz.questions.length) showQuestion();
-  else showFinalResult();
+  if(quiz.index < quiz.questions.length){
+    showQuestion();
+    document.querySelector('#quiz-question .choice-btn')?.focus();
+  }else showFinalResult();
 }
 
 /**
  * 最終結果を表示する
  */
-function showFinalResult(){
+function showFinalResult({ focus = true } = {}){
   const container = document.getElementById('quiz-container');
   const result = document.getElementById('quiz-result');
   if(!container || !result) return;
@@ -1108,7 +1116,7 @@ function showFinalResult(){
 
   result.replaceChildren(scoreDiv, msgDiv, restartBtn, review);
   result.classList.remove('hidden');
-  scoreDiv.focus();
+  if(focus) scoreDiv.focus();
 }
 
 /**
